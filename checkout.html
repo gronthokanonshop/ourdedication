@@ -723,11 +723,19 @@ const districtToUpazilas = {};
 Object.values(locationData).forEach(districts => {
   Object.keys(districts).forEach(d => { districtToUpazilas[d] = districts[d]; });
 });
+/* ি/ী ও ু/ূ-এর পার্থক্য উপেক্ষা করে নাম মেলানোর জন্য (যেমন মুন্সিগঞ্জ = মুন্সীগঞ্জ) */
+function normBn(s){
+  return String(s||'').replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/\s+/g,'');
+}
 function populateUpazila(){
   const distEl = document.getElementById('fdistrict');
   const upEl = document.getElementById('fupazila');
   const distVal = distEl.value === 'dhaka' ? 'ঢাকা' : distEl.value;
-  const list = districtToUpazilas[distVal];
+  let list = districtToUpazilas[distVal];
+  if(!list){
+    const key = Object.keys(districtToUpazilas).find(k => normBn(k) === normBn(distVal));
+    list = key ? districtToUpazilas[key] : null;
+  }
   if(!list){ upEl.innerHTML = '<option value="">আগে জেলা বেছে নিন</option>'; return; }
   upEl.innerHTML = '<option value="">উপজেলা/থানা বেছে নিন</option>' + list.map(u => `<option value="${u}">${u}</option>`).join('');
 }
